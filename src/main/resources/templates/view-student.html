@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}">
+    <title>View Student - Student Management System</title>
+</head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <div id="page-content-wrapper">
+            <div th:replace="~{fragments/layout :: navbar}"></div>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Student Details</h2>
+                    <a th:href="@{/students/list}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back to List
+                    </a>
+                </div>
+
+                <div class="card mb-4 border-0 shadow-sm">
+                    <div class="card-header bg-white fw-bold">
+                        <i class="bi bi-person-lines-fill me-1"></i> Information
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-3 fw-bold">Full Name:</div>
+                            <div class="col-md-9" th:text="${student.firstName + ' ' + student.lastName}">John Doe</div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-3 fw-bold">Email Address:</div>
+                            <div class="col-md-9" th:text="${student.email}">john.doe@example.com</div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-3 fw-bold">Phone Number:</div>
+                            <div class="col-md-9" th:text="${student.phonenumber}">+855 567 8900</div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-3 fw-bold">Is Active:</div>
+                            <div class="col-md-9">
+                                <span th:if="${student.active}" class="badge bg-success">Yes (Active)</span>
+                                <span th:unless="${student.active}" class="badge bg-danger">No (Inactive)</span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-3 fw-bold">Address:</div>
+                            <div class="col-md-9" th:text="${student.address != null && !student.address.isEmpty() ? student.address : 'No address provided.'}">
+                                123 Main St, Springfield, IL 62704
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-3 fw-bold">Joined On:</div>
+                            <div class="col-md-9" th:text="${#temporals.format(student.createdAt, 'dd MMMM yyyy, hh:mm a')}">
+                                Date
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a th:href="@{/students/edit/{id}(id=${student.id})}" class="btn btn-warning text-white">
+                            <i class="bi bi-pencil me-1"></i> Edit Student
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/layout :: script}"></div>
+</body>
+</html>

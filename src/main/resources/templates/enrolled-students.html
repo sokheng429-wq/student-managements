@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}">
+    <title>Enrolled Students - Student Management System</title>
+    <style>
+        /* Standalone CSS Toggle Logic (No Backend Needed for Visual Switch) */
+        .status-switch {
+            display: inline-block;
+        }
+
+        .status-checkbox {
+            display: none; /* Hide the actual checkbox */
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid transparent;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* DEFAULT STATE: Not Paid (Checkbox Unchecked) */
+        .status-checkbox + .status-badge {
+            background-color: rgba(231, 29, 54, 0.1);
+            color: #e71d36;
+            border-color: rgba(231, 29, 54, 0.2);
+        }
+
+        .status-checkbox + .status-badge i::before {
+            content: "\f613"; /* Bootstrap bi-toggle-off */
+            color: #8d99ae;
+            font-size: 1.2rem;
+            font-family: "bootstrap-icons";
+        }
+
+        /* CHECKED STATE: Paid (Checkbox Checked) */
+        .status-checkbox:checked + .status-badge {
+            background-color: rgba(46, 196, 182, 0.15);
+            color: #2ec4b6;
+            border-color: rgba(46, 196, 182, 0.3);
+            box-shadow: 0 2px 4px rgba(46, 196, 182, 0.1);
+        }
+
+        .status-checkbox:checked + .status-badge i::before {
+            content: "\f614"; /* Bootstrap bi-toggle-on */
+            color: #2ec4b6;
+            font-size: 1.2rem;
+            font-family: "bootstrap-icons";
+        }
+
+        .status-badge:hover {
+            transform: translateY(-1px);
+            filter: brightness(0.95);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <div id="page-content-wrapper">
+            <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+            <div class="container-fluid px-4 py-4">
+                <div class="bg-primary text-white rounded-3 p-4 mb-4 shadow-sm">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <div>
+                            <h2 class="mb-1">Students Enrolled in Courses</h2>
+                            <p class="mb-0 opacity-75">Track individual enrollment records and course fees.</p>
+                        </div>
+                        <a th:href="@{/Enroll}" class="btn btn-light text-primary fw-semibold">
+                            <i class="bi bi-plus-lg me-1"></i> Enroll Student
+                        </a>
+                    </div>
+                </div>
+
+                <div th:if="${message}" class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <span th:text="${message}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div class="card mb-4 border-0 shadow-sm">
+                    <div class="card-header bg-white fw-bold py-3">
+                        <i class="bi bi-table me-2 text-primary"></i> Enrollment Records
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Student Name</th>
+                                        <th>Course Name</th>
+                                        <th>Enrolled Date</th>
+                                        <th>Fee</th>
+                                        <th>Payment Status</th>
+                                        <th style="width: 140px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="enroll : ${enrollments.content}">
+                                        <td th:text="${enroll.id}" class="fw-bold text-muted">1</td>
+                                        <td th:text="${enroll.studentName}">Jane Doe</td>
+                                        <td th:text="${enroll.courseName}">Web Development</td>
+                                        <td th:text="${#temporals.format(enroll.enrolledDate, 'yyyy-MM-dd')}">2026-02-27</td>
+                                        <td class="fw-bold" th:text="${enroll.courseFee != null ? '$' + #numbers.formatDecimal(enroll.courseFee, 1, 2) : '$0.00'}">$0.00</td>
+                                        
+                                        <td>
+                                            <div class="status-switch">
+                                                <input type="checkbox" 
+                                                       class="status-checkbox" 
+                                                       th:id="'status-' + ${enroll.id}" 
+                                                       th:checked="${enroll.paid}">
+                                                
+                                                <label class="status-badge" th:for="'status-' + ${enroll.id}">
+                                                    <i></i>
+                                                    <span th:text="${enroll.paid ? 'Paid' : 'Not Paid'}">Status</span>
+                                                </label>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="btn-group shadow-sm" role="group">
+                                                <a th:href="@{/Enroll/view/{id}(id=${enroll.id})}" class="btn btn-sm btn-outline-info" title="View Details">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <a th:href="@{/Enroll/edit/{id}(id=${enroll.id})}" class="btn btn-sm btn-outline-warning" title="Edit Record">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <a th:href="@{/Enroll/delete/{id}(id=${enroll.id})}" class="btn btn-sm btn-outline-danger" 
+                                                   title="Delete Enrollment" onclick="return confirm('Remove this student from the course?')">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${enrollments.isEmpty()}">
+                                        <td colspan="7" class="text-center py-5 text-muted">
+                                            No enrollment records found.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <nav th:if="${enrollments.totalPages > 1}" aria-label="Enrollment pagination" class="mt-4">
+                            <ul class="pagination justify-content-end mb-0">
+                                <li class="page-item" th:classappend="${enrollments.first} ? 'disabled'">
+                                    <a class="page-link shadow-none" th:href="@{/Enroll/list(page=${enrollments.number - 1})}">Previous</a>
+                                </li>
+                                <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, enrollments.totalPages - 1)}"
+                                    th:classappend="${pageNum == enrollments.number} ? 'active'">
+                                    <a class="page-link shadow-none" th:href="@{/Enroll/list(page=${pageNum})}" th:text="${pageNum + 1}"></a>
+                                </li>
+                                <li class="page-item" th:classappend="${enrollments.last} ? 'disabled'">
+                                    <a class="page-link shadow-none" th:href="@{/Enroll/list(page=${pageNum + 1})}">Next</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/layout :: script}"></th:block>
+</body>
+</html>

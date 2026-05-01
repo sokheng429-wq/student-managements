@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}">
+    <title>Enroll Student - Student Management System</title>
+</head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <div th:replace="~{fragments/layout :: sidebar}"></div>
+
+        <div id="page-content-wrapper">
+            <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+			<div class="container-fluid px-4 py-4">
+			    <div class="bg-primary text-white rounded-3 p-4 mb-4">
+			        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+			            <div>
+			                <h2 class="mb-1">Enroll Student to Courses</h2>
+			                <p class="mb-0 opacity-75">Select a student and a course to create a new enrollment record.</p>
+			            </div>
+			            <div class="d-flex gap-2">
+			                <a th:href="@{/Enroll/list}" class="btn btn-info text-white fw-semibold">
+			                    <i class="bi bi-people-fill me-1"></i> View Enrolled Students
+			                </a>
+			                
+			                <a th:href="@{/students/list}" class="btn btn-light text-primary fw-semibold">
+			                    <i class="bi bi-arrow-left me-1"></i> Back to Students
+			                </a>
+			            </div>
+			        </div>
+			    </div>
+			</div>
+
+                <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+                <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+                <form th:action="@{/Enroll/save}" method="post">
+                    <div class="row g-4">
+                        <div class="col-lg-8">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-list-check me-1"></i> Course Selection</span>
+                                    <span class="text-muted small">Select a course to enroll</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: 60px;">Select</th>
+                                                    <th>Course Name</th>
+                                                    <th>Code</th>
+                                                    <th class="text-end">Fee</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr th:each="course : ${courses}">
+                                                    <td>
+                                                        <div class="form-check">
+                                                            <input class="form-check-input" type="radio" 
+                                                                   name="courseId" th:value="${course.id}" required>
+                                                        </div>
+                                                    </td>
+                                                    <td th:text="${course.courseName}">Course Name</td>
+                                                    <td th:text="${course.courseCode}" class="text-muted small">Code</td>
+                                                    <td class="text-end" th:text="${'$' + #numbers.formatDecimal(course.fee, 1, 2)}">$0.00</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-header bg-white">
+                                    <i class="bi bi-person-check me-1"></i> Student Selection
+                                </div>
+                                <div class="card-body d-flex flex-column gap-3">
+                                    <div>
+                                        <label for="studentSelect" class="form-label">Select Student</label>
+                                        <select id="studentSelect" name="studentId" class="form-select" required>
+                                            <option value="" selected disabled>Choose a student...</option>
+                                            <option th:each="student : ${students}" 
+                                                    th:value="${student.id}" 
+                                                    th:text="${student.firstName + ' ' + student.lastName + ' (' + student.email + ')'}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mt-auto">
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <a th:href="@{/Enroll/list}" class="btn btn-outline-secondary flex-grow-1">
+                                                <i class="bi bi-arrow-left me-1"></i> Cancel
+                                            </a>
+                                            <button type="submit" class="btn btn-primary flex-grow-1">
+                                                <i class="bi bi-check2-circle me-1"></i> Enroll Now
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/layout :: script}"></th:block>
+</body>
+</html>

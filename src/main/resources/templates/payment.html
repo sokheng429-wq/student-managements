@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Payment Portal</title>
+    <style>
+        :root {
+            --primary: #0062ff;
+            --accent: #00d4ff;
+            --glass: rgba(255, 255, 255, 0.95);
+            --text: #1a1a1a;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .payment-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.8rem;
+            text-align: center;
+            color: var(--text);
+            font-weight: 800;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        .method-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .method-item input[type="radio"] {
+            display: none;
+        }
+
+        .method-label {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: white;
+            border: 2px solid transparent;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .method-label:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border-color: #eee;
+        }
+
+        .method-item input[type="radio"]:checked + .method-label {
+            border-color: var(--primary);
+            background-color: #ffffff;
+            box-shadow: 0 0 20px rgba(0, 98, 255, 0.15);
+        }
+
+        .method-item input[type="radio"]:checked + .method-label::after {
+            content: '✓';
+            position: absolute;
+            right: 20px;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .logo-container {
+            width: 50px;
+            height: 35px;
+            margin-right: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .logo-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .method-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .pay-button {
+            width: 100%;
+            margin-top: 30px;
+            padding: 18px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 15px rgba(0, 98, 255, 0.3);
+        }
+
+        .pay-button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 20px rgba(0, 98, 255, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .footer-text {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: #888;
+            font-weight: 500;
+        }
+
+        .footer-text svg {
+            width: 14px;
+            fill: #888;
+        }
+    </style>
+</head>
+<body>
+
+<div class="payment-card">
+    <h2>Checkout</h2>
+    <p class="subtitle">Select your preferred payment gateway</p>
+    
+    <form id="paymentForm">
+        <div class="method-list">
+            <label class="method-item">
+                <input type="radio" name="method" value="KHQR" required>
+                <div class="method-label">
+                    <div class="logo-container"><img th:src="@{/pics/khqr-5.png}" alt="KHQR"></div>
+                    <span class="method-name">KHQR</span>
+                </div>
+            </label>
+
+            <label class="method-item">
+                <input type="radio" name="method" value="ABA">
+                <div class="method-label">
+                    <div class="logo-container"><img th:src="@{/pics/ABA.png}" alt="ABA"></div>
+                    <span class="method-name">ABA Bank</span>
+                </div>
+            </label>
+
+            <label class="method-item">
+                <input type="radio" name="method" value="ACLEDA">
+                <div class="method-label">
+                    <div class="logo-container"><img th:src="@{/pics/ACLDA.webp}" alt="ACLEDA"></div>
+                    <span class="method-name">ACLEDA Bank</span>
+                </div>
+            </label>
+
+            <label class="method-item">
+                <input type="radio" name="method" value="WING">
+                <div class="method-label">
+                    <div class="logo-container"><img th:src="@{/pics/WING.png}" alt="WING"></div>
+                    <span class="method-name">Wing Bank</span>
+                </div>
+            </label>
+
+            <label class="method-item">
+                <input type="radio" name="method" value="VISA">
+                <div class="method-label">
+                    <div class="logo-container"><img th:src="@{/pics/visa.jpg}" alt="VISA"></div>
+                    <span class="method-name">Visa Card</span>
+                </div>
+            </label>
+
+            <label class="method-item">
+                <input type="radio" name="method" value="MASTERCARD">
+                <div class="method-label">
+                    <div class="logo-container"><img th:src="@{/pics/mastercard.png}" alt="MASTERCARD"></div>
+                    <span class="method-name">Mastercard</span>
+                </div>
+            </label>
+        </div>
+
+        <button type="submit" class="pay-button">Complete Payment</button>
+    </form>
+        
+    <div class="footer-text">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+        SECURE SSL ENCRYPTED
+    </div>
+</div>
+
+<script>
+    document.getElementById('paymentForm').onsubmit = function(e) {
+        e.preventDefault();
+        const btn = e.target.querySelector('button');
+        const selected = document.querySelector('input[name="method"]:checked').value;
+        
+        // 1. Visual Feedback
+        btn.innerHTML = "Processing Payment...";
+        btn.style.opacity = "0.7";
+        btn.disabled = true; // Prevent multiple clicks
+
+        // 2. Simulate processing delay
+        setTimeout(() => {
+            // 3. Redirect back to the Controller mapping for the list
+            // This will load your enrolled-students.html page
+            window.location.href = "/Enroll/list";
+        }, 1200); 
+    };
+</script>
+
+</body>
+</html>
