@@ -8,7 +8,6 @@ Spring MVC
 Spring Data JPA
 Thymeleaf
 MySQL
-Bootstrap 5
 Maven
 
 The system allows administrators to:
